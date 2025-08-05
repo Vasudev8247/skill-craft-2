@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Stopwatch App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1e1e2f;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .stopwatch {
+      background: #2d2d44;
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      text-align: center;
+    }
+
+    .time {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    button {
+      margin: 0.3rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .lap-times {
+      margin-top: 1rem;
+      max-height: 150px;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .lap-times div {
+      margin: 0.3rem 0;
+      border-bottom: 1px solid #444;
+      padding-bottom: 0.2rem;
+    }
+
+    .start { background: #4caf50; color: white; }
+    .pause { background: #f44336; color: white; }
+    .reset { background: #2196f3; color: white; }
+    .lap { background: #ff9800; color: white; }
+  </style>
+</head>
+<body>
+
+  <div class="stopwatch">
+    <div class="time" id="display">00:00:00.00</div>
+    <button class="start" onclick="start()">Start</button>
+    <button class="pause" onclick="pause()">Pause</button>
+    <button class="reset" onclick="reset()">Reset</button>
+    <button class="lap" onclick="lap()">Lap</button>
+
+    <div class="lap-times" id="laps"></div>
+  </div>
+
+  <script>
+    let startTime, interval;
+    let elapsedTime = 0;
+    let isRunning = false;
+
+    function formatTime(ms) {
+      let milliseconds = parseInt((ms % 1000) / 10);
+      let seconds = Math.floor((ms / 1000) % 60);
+      let minutes = Math.floor((ms / (1000 * 60)) % 60);
+      let hours = Math.floor((ms / (1000 * 60 * 60)) % 24);
+
+      return (
+        String(hours).padStart(2, '0') + ":" +
+        String(minutes).padStart(2, '0') + ":" +
+        String(seconds).padStart(2, '0') + "." +
+        String(milliseconds).padStart(2, '0')
+      );
+    }
+
+    function updateDisplay() {
+      const now = Date.now();
+      const diff = now - startTime + elapsedTime;
+      document.getElementById('display').textContent = formatTime(diff);
+    }
+
+    function start() {
+      if (isRunning) return;
+      startTime = Date.now();
+      interval = setInterval(updateDisplay, 10);
+      isRunning = true;
+    }
+
+    function pause() {
+      if (!isRunning) return;
+      clearInterval(interval);
+      elapsedTime += Date.now() - startTime;
+      isRunning = false;
+    }
+
+    function reset() {
+      clearInterval(interval);
+      elapsedTime = 0;
+      isRunning = false;
+      document.getElementById('display').textContent = "00:00:00.00";
+      document.getElementById('laps').innerHTML = '';
+    }
+
+    function lap() {
+      if (!isRunning) return;
+      const now = Date.now();
+      const diff = now - startTime + elapsedTime;
+      const lapTime = formatTime(diff);
+      const lapElement = document.createElement('div');
+      lapElement.textContent = `Lap: ${lapTime}`; // Corrected string interpolation
+      document.getElementById('laps').prepend(lapElement);
+    }
+  </script>
+
+</body>
+</html>
